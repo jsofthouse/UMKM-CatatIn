@@ -1,0 +1,60 @@
+package com.example.umkmcatatin.di
+
+import android.content.Context
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.umkmcatatin.data.local.AppDatabase
+import com.example.umkmcatatin.data.local.dao.CustomerDao
+import com.example.umkmcatatin.data.local.dao.MenuItemDao
+import com.example.umkmcatatin.data.local.dao.OrderDao
+import com.example.umkmcatatin.data.local.seedDatabase
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Provider
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+
+    @Provides
+    @Singleton
+    fun provideAppDatabase(
+        @ApplicationContext context: Context,
+        menuItemDaoProvider: Provider<MenuItemDao>,
+        customerDaoProvider: Provider<CustomerDao>,
+        orderDaoProvider: Provider<OrderDao>
+    ): AppDatabase {
+        return Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.DATABASE_NAME)
+            .addCallback(object : RoomDatabase.Callback() {
+                override fun onCreate(db: SupportSQLiteDatabase) {
+                    super.onCreate(db)
+                    CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                        seedDatabase(
+                            menuItemDaoProvider.get(),
+                            customerDaoProvider.get(),
+                            orderDaoProvider.get()
+                        )
+                    }
+                }
+            })
+            .build()
+    }
+
+    @Provides
+    fun provideMenuItemDao(database: AppDatabase): MenuItemDao = database.menuItemDao()
+
+    @Provides
+    fun provideCustomerDao(database: AppDatabase): CustomerDao = database.customerDao()
+
+    @Provides
+    fun provideOrderDao(database: AppDatabase): OrderDao = database.orderDao()
+}
