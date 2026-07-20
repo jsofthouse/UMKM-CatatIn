@@ -8,6 +8,9 @@
 .externalNativeBuild
 .cxx
 
+# Claude Code local config - per mesin/user, jangan di-share tim
+.claude/
+
 # Signing & secrets - jangan pernah commit
 key.properties
 *.jks
