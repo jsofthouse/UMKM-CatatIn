@@ -112,6 +112,7 @@ User paste teks WA
 ## 12. Keputusan yang Masih Bisa Didiskusikan
 
 - [ ] Library export xlsx final — perlu riset kecil saat implementasi (bandingkan ukuran APK & speed generate untuk ~1000 baris data)
+- [ ] **Dependency `androidx.compose.material:material-icons-extended`** — ditambahkan di Fase 1 part 1 (`feature/ui-implementation`) cuma buat 1 icon (`Icons.AutoMirrored.Filled.ReceiptLong` di `BottomNavBar.kt`). Library ini dikenal berat (ribuan vector icon di dalamnya) — berpotensi nabrak Aturan Keras #2 & prinsip Fast on Low-end Devices kalau gak di-resource-shrink dengan benar. Untuk sekarang tetap dipakai, tapi perlu didiskusikan lagi: apakah worth it dipertahankan (kalau makin banyak icon dipakai ke depan) atau diganti custom vector drawable tunggal buat kasus 1 icon ini.
 
 ~~Minimum SDK version~~ — **Diputuskan: API 24** (Android 7.0).
 

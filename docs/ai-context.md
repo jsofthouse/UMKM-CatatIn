@@ -81,22 +81,24 @@ Sumber lengkap: `PRODUCT_RULES.md`
 
 ## 7. Status Implementasi Saat Ini
 
-Repo baru berisi skeleton default Android Studio Compose project (satu commit awal) — **belum ada implementasi Room schema, repository, atau screen apa pun.** Yang sudah ada baru dokumen perencanaan.
+**Fase 1 langkah 1–5 sudah diimplementasi** (branch `feature/ui-implementation`, "part 1"): Room schema + DAO + repository (`MenuItem`/`Customer`/`Order`/`OrderItem`) dengan seed data demo "Warung Ibu Sari", 4 layar (Dashboard, Pesanan, Catat Pesanan, Keuangan) + bottom sheet detail pesanan dengan alur ubah status, parsing WA fuzzy-match lokal (`ParseWaOrderUseCase`), Navigation Compose + Hilt DI, dan design system Material 3 (fixed brand palette, Poppins + Inter) — lihat Section 8 soal keputusan ini.
+
+Langkah 6 (Finance screen) sudah, tapi export xlsx-nya belum — masih nunggu riset library. Langkah 7 (cetak struk thermal) belum dikerjakan. Keduanya rencana "part 2".
 
 Urutan implementasi yang disarankan: (1) Room schema + DAO, (2) repository CRUD dasar, (3) dashboard screen, (4) order input manual, (5) parsing WA fuzzy-match, (6) finance screen + export xlsx, (7) cetak struk thermal.
 
-Sumber lengkap: `ROADMAP.md`
+Sumber lengkap: `ROADMAP.md`, `CHANGELOG.md`
 
 ## 8. Gap yang Belum Diputuskan (jangan asumsikan, tanya/flag dulu)
 
-- **Algoritma fuzzy-matching parsing WA** — belum ada keputusan (library, threshold, cara handle qty/note dalam teks bebas). Lihat `PARSING_ENGINE.md`.
-- Library export xlsx final belum dipilih (tunda ke saat implementasi Fase 1 step 6).
-- Design system UI: Material 3 diusulkan tapi belum final. Lihat `CODING_STYLE.md`.
+- Library export xlsx final belum dipilih (tunda ke saat implementasi Fase 1 step 6 sisanya / "part 2").
 
 **Udah diputuskan (jangan tanya ulang):**
 - Encrypted database (SQLCipher) — **skip untuk MVP**, pakai Room polos. Alasan & trade-off di `ARCHITECTURE.md` Section 12.
 - User flow per layar — draf disepakati di `UI_FLOW.md` (belum ada mockup visual, tapi alur & state udah jadi acuan implementasi).
 - Channel order `WA_CHAT` vs `LANGSUNG` (walk-in) — lihat Section 5 & 6 di atas, detail di `PRODUCT_RULES.md` Section 1.
+- **Algoritma fuzzy-matching parsing WA** — sudah diimplementasi (`ParseWaOrderUseCase`, Fase 1 part 1). Lihat `PARSING_ENGINE.md`.
+- **Design system UI: Material 3** — sudah final, fixed brand palette (Poppins + Inter) + `LocalExtendedColors`. Lihat `CODING_STYLE.md`.
 
 ## 9. Yang Eksplisit di Luar Scope Sekarang
 

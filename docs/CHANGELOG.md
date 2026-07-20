@@ -4,6 +4,12 @@ Format mengikuti prinsip [Keep a Changelog](https://keepachangelog.com/) — dis
 
 ## [Unreleased]
 
+### Fixed
+- Popup detail pesanan (`OrderDetailSheet`) — tombol aksi (ubah status/batalkan) ketutup layar & butuh drag manual kalau pesanan item-nya banyak atau teks WA panjang. Root cause: `ModalBottomSheet` M3 default-nya buka di posisi "PartiallyExpanded" (50% layar) begitu tinggi konten lebih dari separuh layar — bukan soal scroll konten, tapi posisi awal sheet-nya sendiri. Fix: `skipPartiallyExpanded = true` di sheet state (sheet selalu full-expand), dikombinasi batas tinggi maksimal 85% layar + area info di-scroll internal dengan tombol aksi fixed di bawah (buat kasus konten yang beneran lebih tinggi dari 1 layar).
+
+### Added
+- Implementasi Fase 1 langkah 1–6 dari desain `UMKM CatatIn.dc.html` (claude.ai/design): Room schema + DAO + repository (`MenuItem`/`Customer`/`Order`/`OrderItem`), seed data demo "Warung Ibu Sari" (10 menu + 9 contoh pesanan) di first-run, 4 layar (Dashboard, Pesanan, Catat Pesanan, Keuangan) + bottom sheet detail pesanan dengan alur ubah status (termasuk dialog konfirmasi Batalkan, lihat `UI_FLOW.md` Section 2), parsing WA fuzzy-match lokal (`ParseWaOrderUseCase`), Navigation Compose + Hilt DI, tema warna/tipografi (Poppins + Inter) mengikuti palet desain. Export xlsx & cetak struk thermal (langkah 6 sisanya & langkah 7) belum termasuk — di luar cakupan file desain ini.
+
 ### Docs
 - Sesi planning PM: putuskan SQLCipher **skip untuk MVP** (plain Room) — riset overhead APK size/query speed vs proteksi FBE bawaan Android API 24+ udah cukup, update `ARCHITECTURE.md` Section 5 & 12, `ai-context.md` Section 8.
 - Isi `UI_FLOW.md` — draf alur per layar (dashboard, order via WA, order via form manual, ubah status, finance, cetak struk, empty/error state, onboarding) disepakati sebagai acuan implementasi, status file diubah dari PLACEHOLDER.

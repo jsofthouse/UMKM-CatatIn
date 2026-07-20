@@ -30,7 +30,7 @@
 - Satu composable = satu tanggung jawab.
 - Hoist state sebisa mungkin — Composable terima `UiState` + lambda event dari ViewModel (sudah ada di `CLAUDE.md` Konvensi Kode).
 - Jaga recomposition tetap murah (hindari alokasi objek baru tiap recomposition, pakai `remember`/`derivedStateOf` kalau perlu).
-- Follow Material 3 — **belum final**, lihat bagian "Keputusan yang Masih Bisa Didiskusikan" di bawah.
+- Follow Material 3 — **sudah final**: fixed brand warm palette (bukan Material You dynamic color) + token tambahan lewat `LocalExtendedColors`, lihat `ui/theme/Color.kt`, `Theme.kt`, `Type.kt` (Poppins + Inter). Keputusan ini dipindah dari "Keputusan yang Masih Bisa Didiskusikan" setelah implementasi Fase 1 part 1.
 
 ## Database
 
@@ -72,7 +72,7 @@
 
 ## Keputusan yang Masih Bisa Didiskusikan
 
-- [ ] **Design system: Material 3** — diusulkan tapi belum diputuskan final. Belum ada pembahasan eksplisit soal ini sebelumnya di `ARCHITECTURE.md`/`PROJECT_BRIEF.md`.
+- [x] ~~**Design system: Material 3**~~ — **selesai diputuskan** saat implementasi Fase 1 part 1 (`feature/ui-implementation`). Lihat section "UI (Compose)" di atas.
 
 ## Referensi
 

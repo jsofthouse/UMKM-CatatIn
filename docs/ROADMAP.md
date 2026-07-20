@@ -4,19 +4,23 @@
 
 ## Status Saat Ini
 
-Project baru di tahap **planning & docs** — repo cuma berisi skeleton default Android Studio (Compose project template) + satu commit awal. Belum ada implementasi schema Room, repository, atau screen apa pun.
+Fase 1 langkah 1–6 sudah diimplementasi (Room schema + DAO, repository, Dashboard, Catat Pesanan manual + WA, parsing WA fuzzy-match, Finance) — dibangun sekaligus dari spec desain `UMKM CatatIn.dc.html` (claude.ai/design). Export xlsx (bagian dari langkah 6) dan cetak struk thermal (langkah 7) belum ada — keduanya di luar cakupan file desain tersebut, jadi belum diimplementasi.
 
 ## Fase 1 (MVP)
 
 Urutan implementasi yang disarankan (dari `CLAUDE.md`) — checklist progress:
 
-- [ ] 1. Setup Room schema (`DATA_MODEL.md`) + DAO + test migration dasar
-- [ ] 2. Repository layer (CRUD dasar dulu, belum ada logic parsing)
-- [ ] 3. Dashboard screen (paling sering dites manual, kasih feedback cepat kalau data model kurang pas)
-- [ ] 4. Form order (create/edit), belum parsing WA — basis dipakai buat 3 skenario sekaligus: review/edit hasil parsing WA, entry manual tanpa teks WA, dan entry order walk-in (channel `Langsung`, skip status Diantar). Validasi flow end-to-end dulu sebelum lanjut ke parsing otomatis. Lihat `UI_FLOW.md` Section 2 & `PRODUCT_RULES.md` Section 1.
-- [ ] 5. Parsing WA fuzzy-match (baru diimplementasi setelah flow order manual solid) — lihat `PARSING_ENGINE.md`
-- [ ] 6. Finance screen + export xlsx
+- [x] 1. Setup Room schema (`DATA_MODEL.md`) + DAO + test migration dasar
+- [x] 2. Repository layer (CRUD dasar dulu, belum ada logic parsing)
+- [x] 3. Dashboard screen (paling sering dites manual, kasih feedback cepat kalau data model kurang pas)
+- [x] 4. Form order (create/edit), belum parsing WA — basis dipakai buat 3 skenario sekaligus: review/edit hasil parsing WA, entry manual tanpa teks WA, dan entry order walk-in (channel `Langsung`, skip status Diantar). Validasi flow end-to-end dulu sebelum lanjut ke parsing otomatis. Lihat `UI_FLOW.md` Section 2 & `PRODUCT_RULES.md` Section 1.
+- [x] 5. Parsing WA fuzzy-match (baru diimplementasi setelah flow order manual solid) — lihat `PARSING_ENGINE.md`
+- [ ] 6. Finance screen (selesai) + export xlsx (belum — nunggu riset library, lihat `ARCHITECTURE.md` Section 12)
 - [ ] 7. Cetak struk thermal (paling terakhir, butuh device fisik buat test Bluetooth)
+
+### Backlog — belum ada tiket eksplisit
+
+- [ ] **Setting nama toko.** Dashboard saat ini nampilin sapaan hardcoded "Halo, Warung Ibu Sari" (dari data seed demo) — belum ada layar untuk user ubah nama toko sendiri. Perlu field persisten (mis. DataStore) + UI setting sederhana.
 
 Cakupan fitur Fase 1 (dari brief): dashboard ringkasan harian, pencatatan pesanan manual + parsing WA lokal dasar, status pesanan, pencatatan keuangan dasar, export xlsx, cetak struk thermal.
 

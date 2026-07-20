@@ -18,7 +18,7 @@ Daftar isi semua file markdown di project ini. Kalau bingung mau baca dari mana,
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Struktur modul, pola MVVM, DI, Room, navigation, export xlsx, thermal printing, data flow | Aktif |
 | [`docs/DATA_MODEL.md`](./docs/DATA_MODEL.md) | Schema Room lengkap (`MenuItem`, `Customer`, `Order`, `OrderItem`), query penting, strategi migration | Aktif |
 | [`docs/PRODUCT_RULES.md`](./docs/PRODUCT_RULES.md) | Business rules — alur status pesanan, model bisnis gratis vs premium | Aktif |
-| [`docs/CODING_STYLE.md`](./docs/CODING_STYLE.md) | Gaya coding detail — General, Architecture, Kotlin, UI, Database, dll | Aktif (1 open item: design system Material 3) |
+| [`docs/CODING_STYLE.md`](./docs/CODING_STYLE.md) | Gaya coding detail — General, Architecture, Kotlin, UI, Database, dll | Aktif |
 | [`docs/UI_FLOW.md`](./docs/UI_FLOW.md) | User flow per layar | **Placeholder** — belum pernah dibahas detail |
 | [`docs/PARSING_ENGINE.md`](./docs/PARSING_ENGINE.md) | Aturan & algoritma parsing teks WA → order terstruktur | **Placeholder** — constraint sudah ada, algoritma belum |
 | [`docs/ROADMAP.md`](./docs/ROADMAP.md) | Progress implementasi per fase (Fase 1/2/3) | Aktif |
