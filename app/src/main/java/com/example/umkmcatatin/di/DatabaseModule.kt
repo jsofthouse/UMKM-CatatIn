@@ -5,9 +5,11 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.umkmcatatin.data.local.AppDatabase
+import com.example.umkmcatatin.data.local.MIGRATION_1_2
 import com.example.umkmcatatin.data.local.dao.CustomerDao
 import com.example.umkmcatatin.data.local.dao.MenuItemDao
 import com.example.umkmcatatin.data.local.dao.OrderDao
+import com.example.umkmcatatin.data.local.dao.StoreDao
 import com.example.umkmcatatin.data.local.seedDatabase
 import dagger.Module
 import dagger.Provides
@@ -31,9 +33,11 @@ object DatabaseModule {
         @ApplicationContext context: Context,
         menuItemDaoProvider: Provider<MenuItemDao>,
         customerDaoProvider: Provider<CustomerDao>,
-        orderDaoProvider: Provider<OrderDao>
+        orderDaoProvider: Provider<OrderDao>,
+        storeDaoProvider: Provider<StoreDao>
     ): AppDatabase {
         return Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.DATABASE_NAME)
+            .addMigrations(MIGRATION_1_2)
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
@@ -41,7 +45,8 @@ object DatabaseModule {
                         seedDatabase(
                             menuItemDaoProvider.get(),
                             customerDaoProvider.get(),
-                            orderDaoProvider.get()
+                            orderDaoProvider.get(),
+                            storeDaoProvider.get()
                         )
                     }
                 }
@@ -57,4 +62,7 @@ object DatabaseModule {
 
     @Provides
     fun provideOrderDao(database: AppDatabase): OrderDao = database.orderDao()
+
+    @Provides
+    fun provideStoreDao(database: AppDatabase): StoreDao = database.storeDao()
 }

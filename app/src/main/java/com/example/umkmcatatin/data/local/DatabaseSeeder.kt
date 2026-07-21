@@ -3,12 +3,14 @@ package com.example.umkmcatatin.data.local
 import com.example.umkmcatatin.data.local.dao.CustomerDao
 import com.example.umkmcatatin.data.local.dao.MenuItemDao
 import com.example.umkmcatatin.data.local.dao.OrderDao
+import com.example.umkmcatatin.data.local.dao.StoreDao
 import com.example.umkmcatatin.data.local.entity.CustomerEntity
 import com.example.umkmcatatin.data.local.entity.MenuItemEntity
 import com.example.umkmcatatin.data.local.entity.OrderChannel
 import com.example.umkmcatatin.data.local.entity.OrderEntity
 import com.example.umkmcatatin.data.local.entity.OrderItemEntity
 import com.example.umkmcatatin.data.local.entity.OrderStatus
+import com.example.umkmcatatin.data.local.entity.StoreEntity
 import java.util.Calendar
 
 /**
@@ -18,10 +20,23 @@ import java.util.Calendar
 internal suspend fun seedDatabase(
     menuItemDao: MenuItemDao,
     customerDao: CustomerDao,
-    orderDao: OrderDao
+    orderDao: OrderDao,
+    storeDao: StoreDao
 ) {
     val menuIds = seedMenu(menuItemDao)
     seedOrders(customerDao, orderDao, menuIds)
+    seedStore(storeDao)
+}
+
+private suspend fun seedStore(storeDao: StoreDao) {
+    storeDao.upsert(
+        StoreEntity(
+            name = "Warung Ibu Sari",
+            address = "",
+            phone = "",
+            receiptFooter = "Terima kasih telah berbelanja."
+        )
+    )
 }
 
 private data class SeedMenuItem(val key: String, val name: String, val price: Long)
