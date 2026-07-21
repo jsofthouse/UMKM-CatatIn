@@ -38,7 +38,7 @@ fun DashboardScreen(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 24.dp)
     ) {
         item {
-            Text(text = "Halo, Warung Ibu Sari", style = MaterialTheme.typography.headlineSmall)
+            Text(text = "Halo, ${uiState.storeName}", style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = uiState.todayLabel,
                 modifier = Modifier.padding(top = 3.dp),
