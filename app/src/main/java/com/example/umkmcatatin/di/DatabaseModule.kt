@@ -6,7 +6,11 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.umkmcatatin.data.local.AppDatabase
 import com.example.umkmcatatin.data.local.MIGRATION_1_2
+import com.example.umkmcatatin.data.local.MIGRATION_2_3
 import com.example.umkmcatatin.data.local.dao.CustomerDao
+import com.example.umkmcatatin.data.local.dao.IgnoreWordDao
+import com.example.umkmcatatin.data.local.dao.MenuCategoryDao
+import com.example.umkmcatatin.data.local.dao.MenuItemAliasDao
 import com.example.umkmcatatin.data.local.dao.MenuItemDao
 import com.example.umkmcatatin.data.local.dao.OrderDao
 import com.example.umkmcatatin.data.local.dao.StoreDao
@@ -34,10 +38,11 @@ object DatabaseModule {
         menuItemDaoProvider: Provider<MenuItemDao>,
         customerDaoProvider: Provider<CustomerDao>,
         orderDaoProvider: Provider<OrderDao>,
-        storeDaoProvider: Provider<StoreDao>
+        storeDaoProvider: Provider<StoreDao>,
+        ignoreWordDaoProvider: Provider<IgnoreWordDao>
     ): AppDatabase {
         return Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.DATABASE_NAME)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
@@ -46,7 +51,8 @@ object DatabaseModule {
                             menuItemDaoProvider.get(),
                             customerDaoProvider.get(),
                             orderDaoProvider.get(),
-                            storeDaoProvider.get()
+                            storeDaoProvider.get(),
+                            ignoreWordDaoProvider.get()
                         )
                     }
                 }
@@ -56,6 +62,15 @@ object DatabaseModule {
 
     @Provides
     fun provideMenuItemDao(database: AppDatabase): MenuItemDao = database.menuItemDao()
+
+    @Provides
+    fun provideMenuCategoryDao(database: AppDatabase): MenuCategoryDao = database.menuCategoryDao()
+
+    @Provides
+    fun provideMenuItemAliasDao(database: AppDatabase): MenuItemAliasDao = database.menuItemAliasDao()
+
+    @Provides
+    fun provideIgnoreWordDao(database: AppDatabase): IgnoreWordDao = database.ignoreWordDao()
 
     @Provides
     fun provideCustomerDao(database: AppDatabase): CustomerDao = database.customerDao()

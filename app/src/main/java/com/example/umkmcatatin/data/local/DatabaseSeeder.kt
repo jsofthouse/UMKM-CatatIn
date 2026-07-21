@@ -1,10 +1,12 @@
 package com.example.umkmcatatin.data.local
 
 import com.example.umkmcatatin.data.local.dao.CustomerDao
+import com.example.umkmcatatin.data.local.dao.IgnoreWordDao
 import com.example.umkmcatatin.data.local.dao.MenuItemDao
 import com.example.umkmcatatin.data.local.dao.OrderDao
 import com.example.umkmcatatin.data.local.dao.StoreDao
 import com.example.umkmcatatin.data.local.entity.CustomerEntity
+import com.example.umkmcatatin.data.local.entity.IgnoreWordEntity
 import com.example.umkmcatatin.data.local.entity.MenuItemEntity
 import com.example.umkmcatatin.data.local.entity.OrderChannel
 import com.example.umkmcatatin.data.local.entity.OrderEntity
@@ -21,11 +23,19 @@ internal suspend fun seedDatabase(
     menuItemDao: MenuItemDao,
     customerDao: CustomerDao,
     orderDao: OrderDao,
-    storeDao: StoreDao
+    storeDao: StoreDao,
+    ignoreWordDao: IgnoreWordDao
 ) {
     val menuIds = seedMenu(menuItemDao)
     seedOrders(customerDao, orderDao, menuIds)
     seedStore(storeDao)
+    seedIgnoreWords(ignoreWordDao)
+}
+
+private suspend fun seedIgnoreWords(ignoreWordDao: IgnoreWordDao) {
+    DEFAULT_IGNORE_WORDS.forEach { word ->
+        ignoreWordDao.insert(IgnoreWordEntity(word = word, isDefault = true))
+    }
 }
 
 private suspend fun seedStore(storeDao: StoreDao) {
@@ -55,7 +65,7 @@ private val SEED_MENU = listOf(
 )
 
 private suspend fun seedMenu(menuItemDao: MenuItemDao): Map<String, MenuItemEntity> {
-    val entities = SEED_MENU.map { MenuItemEntity(name = it.name, price = it.price) }
+    val entities = SEED_MENU.map { MenuItemEntity(name = it.name, price = it.price, categoryId = null) }
     val generatedIds = menuItemDao.insertAll(entities)
     return SEED_MENU.indices.associate { i ->
         SEED_MENU[i].key to entities[i].copy(id = generatedIds[i])
