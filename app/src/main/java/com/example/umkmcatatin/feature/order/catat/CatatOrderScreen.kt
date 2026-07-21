@@ -12,19 +12,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,9 +40,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.umkmcatatin.domain.model.MatchStatus
+import com.example.umkmcatatin.domain.model.MenuItem
 import com.example.umkmcatatin.domain.model.ParsedOrderDraft
+import com.example.umkmcatatin.domain.model.ParsedOrderItem
 import com.example.umkmcatatin.ui.component.QtyStepper
 import com.example.umkmcatatin.ui.component.TopToast
+import com.example.umkmcatatin.ui.theme.StatusColors
 import com.example.umkmcatatin.ui.theme.UmkmTheme
 import com.example.umkmcatatin.util.toRupiah
 
@@ -79,9 +90,13 @@ fun CatatOrderScreen(
                         onWaTextChange = viewModel::onWaTextChange,
                         onProcess = viewModel::processWa,
                         preview = uiState.parsedPreview,
+                        hasUnresolved = uiState.parsedHasUnresolved,
+                        catalogForPicker = uiState.catalogForPicker,
                         onNameChange = viewModel::onParsedNameChange,
                         onQtyInc = { index -> viewModel.adjustParsedQty(index, 1) },
                         onQtyDec = { index -> viewModel.adjustParsedQty(index, -1) },
+                        onConfirmItem = viewModel::confirmParsedItem,
+                        onResolveItem = viewModel::resolveParsedItem,
                         onDiscard = viewModel::discardParsed,
                         onSave = viewModel::saveParsedOrder,
                         modifier = Modifier.padding(top = 16.dp)
@@ -175,9 +190,13 @@ private fun WaSection(
     onWaTextChange: (String) -> Unit,
     onProcess: () -> Unit,
     preview: ParsedOrderDraft?,
+    hasUnresolved: Boolean,
+    catalogForPicker: List<MenuItem>,
     onNameChange: (String) -> Unit,
     onQtyInc: (Int) -> Unit,
     onQtyDec: (Int) -> Unit,
+    onConfirmItem: (Int) -> Unit,
+    onResolveItem: (Int, MenuItem) -> Unit,
     onDiscard: () -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier
@@ -215,9 +234,13 @@ private fun WaSection(
         if (preview != null) {
             ParsedPreviewCard(
                 preview = preview,
+                hasUnresolved = hasUnresolved,
+                catalogForPicker = catalogForPicker,
                 onNameChange = onNameChange,
                 onQtyInc = onQtyInc,
                 onQtyDec = onQtyDec,
+                onConfirmItem = onConfirmItem,
+                onResolveItem = onResolveItem,
                 onDiscard = onDiscard,
                 onSave = onSave,
                 modifier = Modifier.padding(top = 16.dp)
@@ -229,9 +252,13 @@ private fun WaSection(
 @Composable
 private fun ParsedPreviewCard(
     preview: ParsedOrderDraft,
+    hasUnresolved: Boolean,
+    catalogForPicker: List<MenuItem>,
     onNameChange: (String) -> Unit,
     onQtyInc: (Int) -> Unit,
     onQtyDec: (Int) -> Unit,
+    onConfirmItem: (Int) -> Unit,
+    onResolveItem: (Int, MenuItem) -> Unit,
     onDiscard: () -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier
@@ -261,26 +288,14 @@ private fun ParsedPreviewCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             preview.items.forEachIndexed { index, item ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(text = item.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
-                        Text(
-                            text = "${item.price.toRupiah()} / porsi",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    QtyStepper(
-                        qty = item.qty,
-                        onIncrement = { onQtyInc(index) },
-                        onDecrement = { onQtyDec(index) },
-                        buttonSize = 26.dp
-                    )
-                }
+                ParsedItemRow(
+                    item = item,
+                    catalogForPicker = catalogForPicker,
+                    onQtyInc = { onQtyInc(index) },
+                    onQtyDec = { onQtyDec(index) },
+                    onConfirm = { onConfirmItem(index) },
+                    onResolve = { chosen -> onResolveItem(index, chosen) }
+                )
             }
         }
 
@@ -310,6 +325,15 @@ private fun ParsedPreviewCard(
             Text(text = total.toRupiah(), style = MaterialTheme.typography.titleLarge)
         }
 
+        if (hasUnresolved) {
+            Text(
+                text = "Tentukan dulu menu untuk semua item bertanda kuning sebelum menyimpan.",
+                modifier = Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = ext.cancelNoteFg
+            )
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -319,11 +343,96 @@ private fun ParsedPreviewCard(
             OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f), shape = RoundedCornerShape(12.dp)) {
                 Text("Batal", fontWeight = FontWeight.Bold)
             }
-            Button(onClick = onSave, modifier = Modifier.weight(2f), shape = RoundedCornerShape(12.dp)) {
+            Button(
+                onClick = onSave,
+                enabled = !hasUnresolved,
+                modifier = Modifier.weight(2f),
+                shape = RoundedCornerShape(12.dp)
+            ) {
                 Text("Simpan Pesanan", fontWeight = FontWeight.Bold)
             }
         }
     }
+}
+
+@Composable
+private fun ParsedItemRow(
+    item: ParsedOrderItem,
+    catalogForPicker: List<MenuItem>,
+    onQtyInc: () -> Unit,
+    onQtyDec: () -> Unit,
+    onConfirm: () -> Unit,
+    onResolve: (MenuItem) -> Unit
+) {
+    var pickerExpanded by remember { mutableStateOf(false) }
+    val ext = UmkmTheme.extendedColors
+    val badgeColors = when (item.matchStatus) {
+        MatchStatus.AUTO -> ext.statusSelesai
+        MatchStatus.CONFIRM, MatchStatus.UNKNOWN -> ext.statusDiproses
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = item.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                    MatchStatusDot(colors = badgeColors, modifier = Modifier.padding(start = 6.dp))
+                }
+                Text(
+                    text = if (item.matchStatus == MatchStatus.UNKNOWN) "Belum dikenali" else "${item.price.toRupiah()} / porsi",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            QtyStepper(
+                qty = item.qty,
+                onIncrement = onQtyInc,
+                onDecrement = onQtyDec,
+                buttonSize = 26.dp
+            )
+        }
+
+        if (item.matchStatus != MatchStatus.AUTO) {
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (item.matchStatus == MatchStatus.CONFIRM) {
+                    TextButton(onClick = onConfirm) { Text("Konfirmasi") }
+                }
+                Box {
+                    TextButton(onClick = { pickerExpanded = true }) {
+                        Text(if (item.matchStatus == MatchStatus.CONFIRM) "Ganti" else "Pilih Menu")
+                    }
+                    DropdownMenu(expanded = pickerExpanded, onDismissRequest = { pickerExpanded = false }) {
+                        catalogForPicker.forEach { menu ->
+                            DropdownMenuItem(
+                                text = { Text(menu.name) },
+                                onClick = {
+                                    pickerExpanded = false
+                                    onResolve(menu)
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchStatusDot(colors: StatusColors, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(8.dp)
+            .clip(CircleShape)
+            .background(colors.fg)
+    )
 }
 
 @Composable

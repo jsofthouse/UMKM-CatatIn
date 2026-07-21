@@ -11,6 +11,8 @@ data class CatatUiState(
     val mode: CatatMode = CatatMode.WA,
     val waText: String = "",
     val parsedPreview: ParsedOrderDraft? = null,
+    val parsedHasUnresolved: Boolean = false,
+    val catalogForPicker: List<MenuItem> = emptyList(),
     val manualCustomer: String = "",
     val manualCatalog: List<ManualCatalogEntry> = emptyList(),
     val manualCartCount: Int = 0,

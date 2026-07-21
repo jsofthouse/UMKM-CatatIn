@@ -8,8 +8,11 @@ import com.example.umkmcatatin.data.repository.NewOrderItemInput
 import com.example.umkmcatatin.data.repository.NewOrderRequest
 import com.example.umkmcatatin.data.repository.OrderRepository
 import com.example.umkmcatatin.data.repository.MenuRepository
+import com.example.umkmcatatin.domain.model.MatchStatus
+import com.example.umkmcatatin.domain.model.MenuItem
 import com.example.umkmcatatin.domain.model.ParsedOrderDraft
 import com.example.umkmcatatin.domain.usecase.ParseWaOrderUseCase
+import com.example.umkmcatatin.domain.usecase.parsing.MenuMatchContext
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -24,6 +27,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+private data class ManualSectionState(
+    val customerName: String,
+    val catalogEntries: List<ManualCatalogEntry>,
+    val cartEntries: List<ManualCatalogEntry>,
+    val catalog: List<MenuItem>
+)
+
 @HiltViewModel
 class CatatOrderViewModel @Inject constructor(
     private val menuRepository: MenuRepository,
@@ -34,6 +44,9 @@ class CatatOrderViewModel @Inject constructor(
 
     private val catalog = menuRepository.observeCatalog()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val menuMatchContext = menuRepository.observeMatchContext()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MenuMatchContext(emptyList(), emptyMap(), emptySet()))
 
     private val mode = MutableStateFlow(CatatMode.WA)
     private val waText = MutableStateFlow("")
@@ -49,19 +62,20 @@ class CatatOrderViewModel @Inject constructor(
     private val manualSection = combine(catalog, manualCustomer, manualQtyByMenuId) { cat, name, qtyMap ->
         val entries = cat.map { item -> ManualCatalogEntry(item, qtyMap[item.id] ?: 0) }
         val cartEntries = entries.filter { it.qty > 0 }
-        Triple(name, entries, cartEntries)
+        ManualSectionState(name, entries, cartEntries, cat)
     }
 
     val uiState = combine(mode, waText, parsedPreview, manualSection, toast) { m, text, preview, manual, toastMsg ->
-        val (customerName, catalogEntries, cartEntries) = manual
         CatatUiState(
             mode = m,
             waText = text,
             parsedPreview = preview,
-            manualCustomer = customerName,
-            manualCatalog = catalogEntries,
-            manualCartCount = cartEntries.sumOf { it.qty },
-            manualCartTotal = cartEntries.sumOf { it.qty * it.menuItem.price },
+            parsedHasUnresolved = preview?.items?.any { it.matchStatus != MatchStatus.AUTO } ?: false,
+            catalogForPicker = manual.catalog,
+            manualCustomer = manual.customerName,
+            manualCatalog = manual.catalogEntries,
+            manualCartCount = manual.cartEntries.sumOf { it.qty },
+            manualCartTotal = manual.cartEntries.sumOf { it.qty * it.menuItem.price },
             toast = toastMsg
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CatatUiState())
@@ -80,7 +94,7 @@ class CatatOrderViewModel @Inject constructor(
             showToast("Tempel dulu teks pesanan WhatsApp-nya")
             return
         }
-        val draft = parseWaOrderUseCase.execute(text, catalog.value)
+        val draft = parseWaOrderUseCase.execute(text, menuMatchContext.value)
         if (draft.items.isEmpty()) {
             showToast("Menu tidak dikenali, coba format lain")
             return
@@ -105,15 +119,57 @@ class CatatOrderViewModel @Inject constructor(
         }
     }
 
+    /** User terima saran CONFIRM apa adanya — tanpa Unknown Item Learning (bukan override). */
+    fun confirmParsedItem(index: Int) {
+        parsedPreview.update { draft ->
+            draft?.copy(items = draft.items.mapIndexed { i, item ->
+                if (i == index) item.copy(matchStatus = MatchStatus.AUTO) else item
+            })
+        }
+    }
+
+    /**
+     * User pilih/ganti menu manual buat item CONFIRM/UNKNOWN. Kalau item awalnya UNKNOWN (belum ada
+     * saran), atau CONFIRM tapi user ganti ke menu lain dari yang disarankan, catat sebagai
+     * Unknown Item Learning (alias baru isAutoLearned=true) — lihat docs/PARSING_ENGINE.md.
+     */
+    fun resolveParsedItem(index: Int, chosen: MenuItem) {
+        val current = parsedPreview.value?.items?.getOrNull(index) ?: return
+        val shouldLearn = current.matchStatus != MatchStatus.AUTO && current.menuItemId != chosen.id
+        parsedPreview.update { draft ->
+            draft?.copy(items = draft.items.mapIndexed { i, item ->
+                if (i == index) {
+                    item.copy(
+                        menuItemId = chosen.id,
+                        name = chosen.name,
+                        price = chosen.price,
+                        matchStatus = MatchStatus.AUTO,
+                        confidence = 1.0
+                    )
+                } else item
+            })
+        }
+        if (shouldLearn) {
+            viewModelScope.launch { menuRepository.recordUnknownItemAlias(chosen.id, current.matchedText) }
+        }
+    }
+
     fun saveParsedOrder() {
         val draft = parsedPreview.value ?: return
+        if (draft.items.any { it.matchStatus != MatchStatus.AUTO }) {
+            showToast("Ada item yang belum ditentukan menunya")
+            return
+        }
         viewModelScope.launch {
             val customerId = customerRepository.findOrCreateByName(draft.customerName)
             orderRepository.saveOrder(
                 NewOrderRequest(
                     customerName = draft.customerName,
                     channel = OrderChannel.WA_CHAT,
-                    items = draft.items.map { NewOrderItemInput(it.menuItemId, it.name, it.price, it.qty) },
+                    items = draft.items.mapNotNull { item ->
+                        val menuItemId = item.menuItemId ?: return@mapNotNull null
+                        NewOrderItemInput(menuItemId, item.name, item.price, item.qty)
+                    },
                     rawWaText = waText.value
                 ),
                 customerId = customerId
