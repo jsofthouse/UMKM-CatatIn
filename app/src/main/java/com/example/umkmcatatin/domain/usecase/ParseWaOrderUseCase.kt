@@ -1,8 +1,12 @@
 package com.example.umkmcatatin.domain.usecase
 
-import com.example.umkmcatatin.domain.model.MenuItem
+import com.example.umkmcatatin.domain.model.MatchStatus
 import com.example.umkmcatatin.domain.model.ParsedOrderDraft
 import com.example.umkmcatatin.domain.model.ParsedOrderItem
+import com.example.umkmcatatin.domain.usecase.parsing.MenuMatchContext
+import com.example.umkmcatatin.domain.usecase.parsing.MenuMatcher
+import com.example.umkmcatatin.util.normalizeForMatching
+import com.example.umkmcatatin.util.stripIgnoreWords
 import javax.inject.Inject
 
 private val QTY_PREFIX_X = Regex("^(\\d+)\\s*x\\s*(.+)", RegexOption.IGNORE_CASE)
@@ -16,13 +20,17 @@ private val NOISE_LINE_INFIXES = listOf("halo", "pesan ya")
 private const val DEFAULT_CUSTOMER_NAME = "Pelanggan WA"
 
 /**
- * Parses pasted WhatsApp order text into a draft order, fuzzy-matching each line against
- * the store's own [MenuItem] catalog. Runs 100% locally (no network) per Aturan Keras #1 —
- * result is a draft for the user to review/edit before saving, never written to the DB directly.
+ * Parses pasted WhatsApp order text into a draft order, matching each line against the store's own
+ * [MenuMatchContext] (katalog ACTIVE + alias + ignore words) lewat [MenuMatcher]. Runs 100% locally
+ * (no network) per Aturan Keras #1 — result is a draft for the user to review/edit before saving,
+ * never written to the DB directly. Baris yang gagal match tetap masuk sebagai item UNKNOWN (bukan
+ * di-skip diam-diam), supaya user bisa pilih menu manual — lihat docs/UI_FLOW.md.
  */
-class ParseWaOrderUseCase @Inject constructor() {
+class ParseWaOrderUseCase @Inject constructor(
+    private val menuMatcher: MenuMatcher
+) {
 
-    fun execute(text: String, catalog: List<MenuItem>): ParsedOrderDraft {
+    fun execute(text: String, context: MenuMatchContext): ParsedOrderDraft {
         val lines = text.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
         var customerName: String? = null
         val items = mutableListOf<ParsedOrderItem>()
@@ -43,11 +51,36 @@ class ParseWaOrderUseCase @Inject constructor() {
             }
 
             val (qty, rest) = extractQtyAndText(line)
-            val match = findBestMatch(rest.trim(), catalog)
-            if (match != null) {
-                items += ParsedOrderItem(menuItemId = match.id, name = match.name, price = match.price, qty = qty)
-            } else {
+            val cleaned = rest.trim().normalizeForMatching().stripIgnoreWords(context.ignoreWords)
+            if (cleaned.isBlank()) {
                 skipped++
+                continue
+            }
+
+            val result = menuMatcher.match(cleaned, context)
+            val menu = result.menuItem
+            // UNKNOWN tidak pernah membawa saran menu, meski MenuMatcher sempat punya kandidat skor
+            // tertinggi di bawah threshold — user harus pilih manual, bukan auto-fill kandidat lemah.
+            items += if (menu != null && result.status != MatchStatus.UNKNOWN) {
+                ParsedOrderItem(
+                    menuItemId = menu.id,
+                    name = menu.name,
+                    price = menu.price,
+                    qty = qty,
+                    matchStatus = result.status,
+                    confidence = result.confidence,
+                    matchedText = cleaned
+                )
+            } else {
+                ParsedOrderItem(
+                    menuItemId = null,
+                    name = titleCase(cleaned),
+                    price = 0,
+                    qty = qty,
+                    matchStatus = MatchStatus.UNKNOWN,
+                    confidence = result.confidence,
+                    matchedText = cleaned
+                )
             }
         }
 
@@ -60,19 +93,6 @@ class ParseWaOrderUseCase @Inject constructor() {
         QTY_PREFIX.find(line)?.let { return it.groupValues[1].toInt() to it.groupValues[2] }
         QTY_SUFFIX.find(line)?.let { return it.groupValues[2].toInt() to it.groupValues[1] }
         return 1 to line
-    }
-
-    private fun findBestMatch(rest: String, catalog: List<MenuItem>): MenuItem? {
-        if (rest.isEmpty()) return null
-        val restLower = rest.lowercase()
-        var best: MenuItem? = null
-        for (menu in catalog) {
-            val nameLower = menu.name.lowercase()
-            if (nameLower.contains(restLower) || restLower.contains(nameLower)) {
-                if (best == null || menu.name.length > best.name.length) best = menu
-            }
-        }
-        return best
     }
 
     private fun titleCase(str: String): String =
