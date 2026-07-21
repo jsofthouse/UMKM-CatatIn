@@ -10,6 +10,10 @@ import com.example.umkmcatatin.feature.dashboard.DashboardScreen
 import com.example.umkmcatatin.feature.finance.FinanceScreen
 import com.example.umkmcatatin.feature.order.OrderListScreen
 import com.example.umkmcatatin.feature.order.catat.CatatOrderScreen
+import com.example.umkmcatatin.feature.settings.ComingSoonScreen
+import com.example.umkmcatatin.feature.settings.SettingsScreen
+import com.example.umkmcatatin.feature.settings.about.AboutScreen
+import com.example.umkmcatatin.feature.settings.storeprofile.StoreProfileScreen
 
 @Composable
 fun AppNavGraph(navController: NavHostController, modifier: Modifier = Modifier) {
@@ -33,6 +37,26 @@ fun AppNavGraph(navController: NavHostController, modifier: Modifier = Modifier)
         }
         composable(Screen.Keuangan.route) {
             FinanceScreen()
+        }
+        composable(SettingsRoute.Settings.route) {
+            SettingsScreen(
+                onNavigate = { route -> navController.navigate(route.route) }
+            )
+        }
+        composable(SettingsRoute.StoreProfile.route) {
+            StoreProfileScreen()
+        }
+        composable(SettingsRoute.PrinterThermal.route) {
+            ComingSoonScreen(title = SettingsRoute.PrinterThermal.label)
+        }
+        composable(SettingsRoute.Tampilan.route) {
+            ComingSoonScreen(title = SettingsRoute.Tampilan.label)
+        }
+        composable(SettingsRoute.BackupRestore.route) {
+            ComingSoonScreen(title = SettingsRoute.BackupRestore.label)
+        }
+        composable(SettingsRoute.About.route) {
+            AboutScreen()
         }
     }
 }
