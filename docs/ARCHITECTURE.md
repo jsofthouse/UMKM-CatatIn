@@ -41,10 +41,17 @@ app/
 │   ├── finance/
 │   │   ├── FinanceScreen.kt
 │   │   └── FinanceViewModel.kt
+│   ├── settings/
+│   │   ├── SettingsScreen.kt        # menu Pengaturan (Profil Toko, Tentang, placeholder Coming Soon)
+│   │   ├── ComingSoonScreen.kt      # placeholder dipakai bareng buat Printer Thermal/Tampilan/Backup & Restore
+│   │   ├── storeprofile/            # Profil Toko: Screen + ViewModel + UiState
+│   │   └── about/                    # Tentang
 │   └── printing/
 │       └── ThermalPrintManager.kt  # ESC/POS via Bluetooth Classic
 ├── navigation/
-│   └── AppNavGraph.kt          # Navigation Compose, sealed class routes
+│   ├── AppNavGraph.kt          # Navigation Compose
+│   ├── Screen.kt                # sealed class buat 4 tab Bottom Navigation
+│   └── SettingsRoute.kt         # sealed class terpisah buat route Pengaturan (sengaja dipisah dari Screen biar Screen tetap murni cuma isi tab)
 ├── di/
 │   └── *Module.kt              # Hilt modules
 └── MainActivity.kt
@@ -72,7 +79,9 @@ app/
 
 ## 6. Navigation
 
-- Jetpack Navigation Compose, routes didefinisikan sebagai `sealed class Screen` (bukan string literal manual) biar type-safe.
+- Jetpack Navigation Compose, routes didefinisikan sebagai sealed class (bukan string literal manual) biar type-safe.
+- Dua sealed class terpisah: `Screen` (4 tab Bottom Navigation) dan `SettingsRoute` (Pengaturan + sub-halamannya — Profil Toko, Tentang, placeholder Coming Soon). Sengaja dipisah, bukan digabung jadi satu sealed class besar, karena `BottomNavBar` iterasi exhaustive `when` di atas `Screen` buat nentuin icon tab — kalau route Pengaturan ikut jadi subtype `Screen`, `when` itu jadi butuh branch buat route yang gak pernah tampil di bottom nav.
+- `MainActivity` sekarang punya `TopAppBar` (sebelumnya app ini gak ada TopAppBar sama sekali, tiap layar nulis header sendiri inline) — nampilin icon gear ke Pengaturan di 4 tab utama, ganti jadi tombol back + judul layar pas lagi di salah satu `SettingsRoute`. Bottom nav otomatis disembunyikan pas di Pengaturan, muncul lagi begitu balik ke salah satu 4 tab.
 
 ## 7. Export XLSX
 

@@ -48,6 +48,49 @@ Trigger manual — tombol di Order Detail (bukan otomatis begitu status jadi `Se
 ### Onboarding Pertama Kali
 Tanpa wizard/setup form berjenjang (selaras prinsip Simplicity over Completeness). Dashboard kosong langsung tampil dengan CTA jelas "Tambah menu pertama" sebagai satu-satunya langkah wajib sebelum order pertama bisa dibuat.
 
+### Pengaturan (Fase 1 — sudah diimplementasi & dites di device fisik)
+
+**Akses:** icon gear di `TopAppBar`, tampil di 4 layar tab utama (Dashboard/Pesanan/Catat/Keuangan) — bukan bagian dari Bottom Navigation. Masuk ke Pengaturan otomatis sembunyiin bottom nav & TopAppBar berubah jadi tombol back + judul layar.
+
+**Struktur menu:**
+
+```
+Pengaturan
+ ├── Profil Toko
+ ├── Printer Thermal   (Coming Soon)
+ ├── Tampilan          (Coming Soon)
+ ├── Backup & Restore  (Coming Soon)
+ └── Tentang
+```
+
+**Profil Toko** — form nama toko, alamat, no HP, catatan struk. Tersimpan ke Room (`StoreEntity`, single-row table), langsung dipakai Dashboard (sapaan "Halo, [nama toko]") dan nanti struk cetak. Default kalau tabel masih kosong: nama "Warung Ibu Sari", alamat & no HP kosong, catatan struk "Terima kasih telah berbelanja.". Detail schema di `DATA_MODEL.md`.
+
+**Printer Thermal / Tampilan / Backup & Restore** — placeholder "Segera Hadir" pakai satu composable yang sama (`ComingSoonScreen`), belum ada fungsi apa pun. Sesuai scope Fase 1 (`CLAUDE.md` "Yang TIDAK Perlu Dikerjakan Dulu").
+
+**Tentang** — satu halaman, isi:
+
+Tentang UMKM CatatIn (nama app dibaca dinamis dari resource, ikut kalau nama final berubah)
+
+UMKM CatatIn dikembangkan secara independen oleh JSoftHouse, studio pengembangan perangkat lunak asal Indonesia yang fokus bikin aplikasi sederhana, ringan, dan bermanfaat untuk kebutuhan sehari-hari.
+
+Aplikasi ini lahir dari keinginan membantu pelaku UMKM mengelola pesanan dan keuangan tanpa harus bergantung pada internet, server, atau biaya langganan. Karena itu, seluruh fitur utama UMKM CatatIn akan tetap dapat digunakan secara gratis.
+
+☕ Belikan Developer Secangkir Kopi — ajakan donasi + [Tombol] ☕ Traktir Developer di Saweria.
+
+Kotak kredit developer:
+Terima kasih telah menggunakan UMKM CatatIn.
+Dikembangkan dengan ❤️ oleh
+JSoftHouse - Janoko Lintang Pratama (gennosukenokoga)
+
+Kotak Kebijakan Privasi — ringkasan singkat (data lokal di device) + [Tombol] Lihat Privacy Policy (placeholder, belum ada konten/link).
+
+**Catatan implementasi:**
+- Nama app dibaca dari `R.string.app_name` ("UMKM CatatIn"), bukan hardcoded — otomatis ikut kalau nama final berubah nanti (lihat `PROJECT_BRIEF.md`, status nama masih belum 100% final).
+- Nama studio "JSoftHouse" & developer "Janoko Lintang Pratama" sudah dikonfirmasi, bukan placeholder.
+- Tombol donasi **sudah aktif** (bukan lagi placeholder) — buka `https://saweria.co/gennosukenokoga` via `LocalUriHandler` (browser/app eksternal, bukan in-app webview) — selaras prinsip No Vendor Lock-in & simplicity.
+- Tombol Privacy Policy masih placeholder (toast "Segera hadir") — belum ada konten kebijakan privasi tertulis maupun link.
+- Ini murni dukungan sukarela, bukan bagian dari model premium — jangan campur dengan flow Google Play Billing di `PRODUCT_RULES.md`.
+
 ## 3. Referensi
 
 - Daftar fitur & deskripsi fungsional: `PROJECT_BRIEF.md` Section 4

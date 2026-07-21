@@ -100,6 +100,22 @@ data class OrderItemEntity(
 )
 ```
 
+### `Store`
+Profil toko — single-row table (MVP cuma dukung satu toko, `id` selalu `1`, di-upsert bukan `autoGenerate`).
+
+```kotlin
+@Entity(tableName = "store")
+data class StoreEntity(
+    @PrimaryKey val id: Int = 1,
+    val name: String,
+    val address: String,
+    val phone: String,
+    val receiptFooter: String
+)
+```
+
+Default di-seed otomatis kalau tabel masih kosong — baik install baru (`RoomDatabase.Callback.onCreate`) maupun install lama yang migrate dari `version 1` (`MIGRATION_1_2`): `name = "Warung Ibu Sari"`, `address = ""`, `phone = ""`, `receiptFooter = "Terima kasih telah berbelanja."`.
+
 ## 3. Query Penting (buat DAO)
 
 Beberapa query yang bakal sering dipanggil dashboard — dicatat di sini biar index-nya udah dipikirin dari awal:
@@ -120,3 +136,4 @@ Beberapa query yang bakal sering dipanggil dashboard — dicatat di sini biar in
 - Mulai `AppDatabase` dengan `version = 1`.
 - Setiap perubahan schema → tulis `Migration(oldVersion, newVersion)` eksplisit, tambahkan test migration (Room punya `MigrationTestHelper`).
 - **Jangan** pakai `fallbackToDestructiveMigration()` di production build — data usaha user gak boleh hilang saat update app.
+- Migration pertama yang eksplisit: `MIGRATION_1_2` (`data/local/Migrations.kt`) — nambah tabel `store` (fitur Pengaturan → Profil Toko) + insert default row lewat SQL langsung di migration-nya, jadi contoh konkret pola di atas buat perubahan schema berikutnya.

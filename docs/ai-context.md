@@ -20,7 +20,7 @@ Sumber lengkap: `PROJECT_BRIEF.md`
 | Arsitektur | MVVM, package-by-feature, single `:app` module (bukan multi-module) |
 | DI | Hilt |
 | Database | Room (lokal, no cloud) |
-| Navigation | Navigation Compose, `sealed class Screen` |
+| Navigation | Navigation Compose, `sealed class Screen` (4 tab Bottom Navigation) + `sealed class SettingsRoute` terpisah (Pengaturan & sub-halamannya) |
 | Async | Coroutines + StateFlow |
 | Export laporan | xlsx via library ringan (bukan Apache POI — terlalu berat) |
 | Cetak struk | Bluetooth Classic (`BluetoothSocket`), ESC/POS byte array langsung, bukan library besar |
@@ -64,6 +64,7 @@ Customer ──1──N── Order ──1──N── OrderItem ──N──
 - **`CustomerEntity`** — `id, name, phoneNumber?, address?, createdAt`.
 - **`OrderEntity`** — `id, customerId?, channel (enum), status (enum), orderDate, rawWaText?, note?, totalAmount (Long), createdAt, updatedAt`. `channel`: `WA_CHAT | LANGSUNG` (walk-in). `status`: `BARU | DIPROSES | DIANTAR | SELESAI | DIBATALKAN` — untuk channel `LANGSUNG`, status `DIANTAR` dilewati. FK ke customer `SET_NULL` on delete (histori order gak boleh hilang meski customer dihapus).
 - **`OrderItemEntity`** — `id, orderId, menuItemId, menuNameSnapshot, priceSnapshot, qty, itemNote?`. FK ke order `CASCADE`, FK ke menu `RESTRICT` (cegah hapus menu yang masih dipakai histori). Nama & harga di-snapshot saat order dibuat, bukan referensi live ke `MenuItem`.
+- **`StoreEntity`** — single-row table (`id` selalu `1`), `name, address, phone, receiptFooter`. Profil toko, diisi lewat Pengaturan → Profil Toko. Ditambah lewat `MIGRATION_1_2` (`version 1 → 2`) — migration eksplisit pertama di project ini.
 
 Kolom yang sengaja belum diimplementasi tapi dicadangkan (Fase 2/3, jangan lupa saat desain schema): `OrderEntity.outletId`, `OrderEntity.createdByStaffId`, `MenuItemEntity.costPrice`.
 
@@ -84,6 +85,8 @@ Sumber lengkap: `PRODUCT_RULES.md`
 **Fase 1 langkah 1–5 sudah diimplementasi** (branch `feature/ui-implementation`, "part 1"): Room schema + DAO + repository (`MenuItem`/`Customer`/`Order`/`OrderItem`) dengan seed data demo "Warung Ibu Sari", 4 layar (Dashboard, Pesanan, Catat Pesanan, Keuangan) + bottom sheet detail pesanan dengan alur ubah status, parsing WA fuzzy-match lokal (`ParseWaOrderUseCase`), Navigation Compose + Hilt DI, dan design system Material 3 (fixed brand palette, Poppins + Inter) — lihat Section 8 soal keputusan ini.
 
 Langkah 6 (Finance screen) sudah, tapi export xlsx-nya belum — masih nunggu riset library. Langkah 7 (cetak struk thermal) belum dikerjakan. Keduanya rencana "part 2".
+
+Di luar urutan langkah 1–7: fitur **Pengaturan** (Profil Toko + Tentang, plus placeholder Printer Thermal/Tampilan/Backup & Restore) sudah diimplementasi & dites di device fisik (Samsung S21). Nama toko hardcoded di Dashboard sudah diganti jadi dinamis dari `StoreRepository`.
 
 Urutan implementasi yang disarankan: (1) Room schema + DAO, (2) repository CRUD dasar, (3) dashboard screen, (4) order input manual, (5) parsing WA fuzzy-match, (6) finance screen + export xlsx, (7) cetak struk thermal.
 
