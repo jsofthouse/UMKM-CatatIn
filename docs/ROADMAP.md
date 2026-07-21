@@ -6,7 +6,7 @@
 
 Fase 1 langkah 1–6 sudah diimplementasi (Room schema + DAO, repository, Dashboard, Catat Pesanan manual + WA, parsing WA fuzzy-match, Finance) — dibangun sekaligus dari spec desain `UMKM CatatIn.dc.html` (claude.ai/design). Export xlsx (bagian dari langkah 6) dan cetak struk thermal (langkah 7) belum ada — keduanya di luar cakupan file desain tersebut, jadi belum diimplementasi.
 
-Di luar urutan langkah 1–7 di atas: fitur **Pengaturan** (Profil Toko + Tentang, lihat backlog di bawah) sudah diimplementasi & dites di device fisik (Samsung S21).
+Di luar urutan langkah 1–7 di atas: fitur **Pengaturan** (Profil Toko, Master Menu, Tentang — lihat backlog di bawah) sudah diimplementasi & dites di device fisik (Samsung S21), termasuk `MigrationTest` instrumented buat `MIGRATION_2_3`.
 
 ## Fase 1 (MVP)
 
@@ -23,6 +23,7 @@ Urutan implementasi yang disarankan (dari `CLAUDE.md`) — checklist progress:
 ### Backlog — belum ada tiket eksplisit
 
 - [x] **Setting nama toko.** Selesai — fitur **Pengaturan → Profil Toko** diimplementasi (nama, alamat, no HP, catatan struk). Dibangun pakai Room (`StoreEntity`, bukan DataStore seperti draf awal catatan ini — biar konsisten dengan pola data layer lain di project) + migration eksplisit. Dashboard sekarang baca nama toko dari `StoreRepository`, gak hardcoded lagi. Detail schema di `DATA_MODEL.md`, changelog di `CHANGELOG.md`.
+- [x] **Master Menu.** Selesai — fitur **Pengaturan → Master Menu** diimplementasi lengkap: schema `MenuItemEntity` revisi + `MenuCategoryEntity`/`MenuItemAliasEntity`/`IgnoreWordEntity` baru (`MIGRATION_2_3`), `MenuRepository` CRUD penuh, pipeline parsing WA lengkap (alias + fuzzy trigram/token-set + confidence score, lihat `PARSING_ENGINE.md`), Unknown Item Learning, 4 sub-halaman UI (Daftar Menu, Tambah/Edit Menu, Kelola Kategori, Ignore Words). Unit test (parsing engine + `ParseWaOrderUseCaseTest`) hijau, build & lint bersih, `MigrationTest` instrumented tervalidasi di device fisik (Samsung S21) via `connectedAndroidTest`. Detail schema di `DATA_MODEL.md`, changelog di `CHANGELOG.md`.
 
 Cakupan fitur Fase 1 (dari brief): dashboard ringkasan harian, pencatatan pesanan manual + parsing WA lokal dasar, status pesanan, pencatatan keuangan dasar, export xlsx, cetak struk thermal.
 

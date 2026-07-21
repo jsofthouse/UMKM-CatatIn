@@ -6,8 +6,10 @@
 
 ```
 Customer ──1──N── Order ──1──N── OrderItem ──N──1── MenuItem
-                     │
-                     └──1──1── Transaction (opsional, atau derive langsung dari Order status = Selesai)
+                     │                                  │
+                     └──1──1── Transaction           N──1── MenuCategory
+                                (opsional, derive          │
+                                dari Order status)      1──N── MenuItemAlias
 ```
 
 ## 2. Entities
@@ -16,13 +18,77 @@ Customer ──1──N── Order ──1──N── OrderItem ──N──
 Katalog menu milik toko sendiri — dipakai sebagai target fuzzy-match parsing WA.
 
 ```kotlin
-@Entity(tableName = "menu_item")
+@Entity(
+    tableName = "menu_item",
+    foreignKeys = [
+        ForeignKey(
+            entity = MenuCategoryEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["categoryId"],
+            onDelete = ForeignKey.SET_NULL   // hapus kategori jangan hapus menu-nya
+        )
+    ],
+    indices = [Index("categoryId"), Index("status")]
+)
 data class MenuItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,              // nama menu, dipakai sebagai basis fuzzy-match
     val price: Long,               // dalam Rupiah, simpan sebagai Long (hindari Double buat uang)
-    val isActive: Boolean = true,  // soft-delete, jangan hard delete biar histori order gak rusak
+    val categoryId: Long?,
+    val status: MenuItemStatus = MenuItemStatus.ACTIVE,  // gantikan isActive tunggal, tetap soft-delete based
+    val sortOrder: Int = 0,        // urutan tampil custom di daftar menu
     val createdAt: Long = System.currentTimeMillis()
+)
+
+enum class MenuItemStatus { ACTIVE, HIDDEN, OUT_OF_STOCK, ARCHIVED }
+```
+
+> Catatan migrasi: `isActive: Boolean` lama dipetakan ke `status` — `true → ACTIVE`, `false → ARCHIVED`. Query yang sebelumnya filter `isActive = true` diganti filter `status != ARCHIVED` (item `OUT_OF_STOCK`/`HIDDEN` tetap valid buat histori & tampil beda di UI, tapi gak muncul di parsing match aktif).
+
+### `MenuCategory`
+```kotlin
+@Entity(tableName = "menu_category")
+data class MenuCategoryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val sortOrder: Int = 0
+)
+```
+
+### `MenuItemAlias`
+Alias per menu — dipakai parser sebelum fallback ke fuzzy match. Bisa diisi manual oleh user, atau otomatis lewat Unknown Item Learning (lihat `PARSING_ENGINE.md`).
+
+```kotlin
+@Entity(
+    tableName = "menu_item_alias",
+    foreignKeys = [
+        ForeignKey(
+            entity = MenuItemEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["menuItemId"],
+            onDelete = ForeignKey.CASCADE   // hapus menu → alias ikut terhapus
+        )
+    ],
+    indices = [Index("menuItemId"), Index("aliasText")]
+)
+data class MenuItemAliasEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val menuItemId: Long,
+    val aliasText: String,           // sudah dinormalisasi (lowercase, trim) saat disimpan
+    val isAutoLearned: Boolean = false,  // true kalau hasil Unknown Item Learning, bukan input manual
+    val createdAt: Long = System.currentTimeMillis()
+)
+```
+
+### `IgnoreWord`
+Daftar kata yang dibuang parser sebelum matching (partikel/sapaan umum di chat WA).
+
+```kotlin
+@Entity(tableName = "ignore_word")
+data class IgnoreWordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val word: String,                // sudah dinormalisasi lowercase
+    val isDefault: Boolean = true    // true = seed default (kak, bang, dong, dll), false = ditambah user
 )
 ```
 
@@ -130,6 +196,8 @@ Beberapa query yang bakal sering dipanggil dashboard — dicatat di sini biar in
 - `OrderEntity.outletId` — buat fitur multi-outlet premium
 - `OrderEntity.createdByStaffId` — buat fitur manajemen karyawan premium
 - `MenuItemEntity.costPrice` — buat kalkulasi HPP & margin premium
+- `MenuItemEntity` modifier/varian (level pedas, topping, dll) — kemungkinan entity terpisah `MenuItemModifier` (N-N ke `MenuItem`) atau kolom JSON ringan; belum diputuskan, dicatat sebagai extension point biar schema `MenuItem`/`OrderItem` sekarang gak perlu migration besar pas fitur ini digarap
+- `MenuItemEntity` bundle/paket & multi harga — sama, extension point, desain belum diputuskan
 
 ## 5. Migration Strategy
 
@@ -137,3 +205,4 @@ Beberapa query yang bakal sering dipanggil dashboard — dicatat di sini biar in
 - Setiap perubahan schema → tulis `Migration(oldVersion, newVersion)` eksplisit, tambahkan test migration (Room punya `MigrationTestHelper`).
 - **Jangan** pakai `fallbackToDestructiveMigration()` di production build — data usaha user gak boleh hilang saat update app.
 - Migration pertama yang eksplisit: `MIGRATION_1_2` (`data/local/Migrations.kt`) — nambah tabel `store` (fitur Pengaturan → Profil Toko) + insert default row lewat SQL langsung di migration-nya, jadi contoh konkret pola di atas buat perubahan schema berikutnya.
+- `MIGRATION_2_3` (`data/local/Migrations.kt`, sudah diimplementasi buat fitur Master Menu): tambah tabel `menu_category`, `menu_item_alias`, `ignore_word` (seed default ignore words lewat SQL di migration) + `menu_item` di-recreate (rename→create baru dengan FK→copy data→drop lama, bukan `ALTER TABLE ADD COLUMN` biasa — SQLite gak bisa nambah kolom dengan FK constraint) buat nambah kolom `categoryId`, `status`, `sortOrder`, plus migrasi data `isActive` lama ke `status` (`true→ACTIVE`, `false→ARCHIVED`). Test migration: `app/src/androidTest/.../data/local/MigrationTest.kt` (instrumented) — tervalidasi lolos di device fisik (Samsung S21) via `connectedAndroidTest`.

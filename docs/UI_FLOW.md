@@ -57,6 +57,7 @@ Tanpa wizard/setup form berjenjang (selaras prinsip Simplicity over Completeness
 ```
 Pengaturan
  ├── Profil Toko
+ ├── Master Menu       (baru — lihat detail di bawah)
  ├── Printer Thermal   (Coming Soon)
  ├── Tampilan          (Coming Soon)
  ├── Backup & Restore  (Coming Soon)
@@ -64,6 +65,18 @@ Pengaturan
 ```
 
 **Profil Toko** — form nama toko, alamat, no HP, catatan struk. Tersimpan ke Room (`StoreEntity`, single-row table), langsung dipakai Dashboard (sapaan "Halo, [nama toko]") dan nanti struk cetak. Default kalau tabel masih kosong: nama "Warung Ibu Sari", alamat & no HP kosong, catatan struk "Terima kasih telah berbelanja.". Detail schema di `DATA_MODEL.md`.
+
+**Master Menu** — pengaturan katalog menu toko sendiri (`MenuItem`, `MenuCategory`, `MenuItemAlias`). Ditaruh di Pengaturan (bukan bottom nav) karena frekuensi akses rendah — dipakai saat setup awal, lalu sesekali saat toggle status menu (`Hidden`/`OutOfStock`) atau ubah harga, bukan aktivitas harian. Beda sifat dari Catat (transaksional, bottom nav) — ini data master/referensi yang jadi basis matching parsing WA (lihat `PARSING_ENGINE.md`).
+
+Sub-halaman:
+- **Daftar Menu** — list semua `MenuItem` (grouped by kategori, urut `sortOrder`), search bar, filter status (Semua/Aktif/Hidden/Habis/Arsip), badge status per item, FAB "Tambah Menu".
+- **Tambah/Edit Menu** — form nama, harga, kategori (dropdown + tambah kategori inline), status (`Active`/`Hidden`/`OutOfStock`/`Archived`), urutan tampil. Bagian alias di halaman yang sama atau expand section: list alias existing (tandai mana yang `isAutoLearned` vs manual), tambah/hapus alias manual.
+- **Kelola Kategori** — CRUD `MenuCategory`, reorder (drag atau tombol naik/turun) buat `sortOrder`.
+- **Ignore Words** (opsional, bisa expand section di halaman sama atau sub-halaman terpisah) — list kata yang diabaikan parser, seed default (kak, bang, mba, dong, dll) + tambah/hapus custom oleh user.
+
+Non-hard-delete: hapus menu dari UI = ubah status jadi `Archived` (soft-delete, Aturan Keras #4), bukan hilang dari DB — tetap muncul di histori order lama lewat snapshot `OrderItemEntity`.
+
+Titik sambung ke fitur lain: item dengan status `Active` yang muncul di grid pemilihan menu saat Order Baru (Form Manual) dan jadi kandidat matching di parsing WA; `Hidden`/`OutOfStock`/`Archived` dikecualikan dari kedua alur itu.
 
 **Printer Thermal / Tampilan / Backup & Restore** — placeholder "Segera Hadir" pakai satu composable yang sama (`ComingSoonScreen`), belum ada fungsi apa pun. Sesuai scope Fase 1 (`CLAUDE.md` "Yang TIDAK Perlu Dikerjakan Dulu").
 
