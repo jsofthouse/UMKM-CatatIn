@@ -22,6 +22,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.umkmcatatin.navigation.AppNavGraph
 import com.example.umkmcatatin.navigation.BottomNavBar
+import com.example.umkmcatatin.navigation.MasterMenuRoute
 import com.example.umkmcatatin.navigation.Screen
 import com.example.umkmcatatin.navigation.SettingsRoute
 import com.example.umkmcatatin.ui.theme.UMKMCatatInTheme
@@ -48,6 +49,7 @@ private fun UmkmCatatInApp() {
     val currentRoute = backStackEntry?.destination?.route
     val isTopLevel = Screen.bottomNavScreens.any { it.route == currentRoute }
     val settingsTitle = SettingsRoute.all.firstOrNull { it.route == currentRoute }?.label
+        ?: MasterMenuRoute.all.firstOrNull { it.route == currentRoute }?.label
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),

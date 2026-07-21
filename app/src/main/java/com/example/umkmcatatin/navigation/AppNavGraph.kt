@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.example.umkmcatatin.feature.dashboard.DashboardScreen
 import com.example.umkmcatatin.feature.finance.FinanceScreen
 import com.example.umkmcatatin.feature.order.OrderListScreen
@@ -13,6 +15,10 @@ import com.example.umkmcatatin.feature.order.catat.CatatOrderScreen
 import com.example.umkmcatatin.feature.settings.ComingSoonScreen
 import com.example.umkmcatatin.feature.settings.SettingsScreen
 import com.example.umkmcatatin.feature.settings.about.AboutScreen
+import com.example.umkmcatatin.feature.settings.mastermenu.IgnoreWordScreen
+import com.example.umkmcatatin.feature.settings.mastermenu.MasterMenuListScreen
+import com.example.umkmcatatin.feature.settings.mastermenu.MenuCategoryScreen
+import com.example.umkmcatatin.feature.settings.mastermenu.MenuEditScreen
 import com.example.umkmcatatin.feature.settings.storeprofile.StoreProfileScreen
 
 @Composable
@@ -45,6 +51,26 @@ fun AppNavGraph(navController: NavHostController, modifier: Modifier = Modifier)
         }
         composable(SettingsRoute.StoreProfile.route) {
             StoreProfileScreen()
+        }
+        composable(SettingsRoute.MasterMenu.route) {
+            MasterMenuListScreen(
+                onAddMenu = { navController.navigate(MasterMenuRoute.AddEdit.createRoute()) },
+                onEditMenu = { id -> navController.navigate(MasterMenuRoute.AddEdit.createRoute(id)) },
+                onManageCategories = { navController.navigate(MasterMenuRoute.Categories.route) },
+                onManageIgnoreWords = { navController.navigate(MasterMenuRoute.IgnoreWords.route) }
+            )
+        }
+        composable(
+            MasterMenuRoute.AddEdit.route,
+            arguments = listOf(navArgument("menuItemId") { type = NavType.LongType; defaultValue = -1L })
+        ) {
+            MenuEditScreen()
+        }
+        composable(MasterMenuRoute.Categories.route) {
+            MenuCategoryScreen()
+        }
+        composable(MasterMenuRoute.IgnoreWords.route) {
+            IgnoreWordScreen()
         }
         composable(SettingsRoute.PrinterThermal.route) {
             ComingSoonScreen(title = SettingsRoute.PrinterThermal.label)

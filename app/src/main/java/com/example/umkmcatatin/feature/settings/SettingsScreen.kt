@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.RestaurantMenu
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -53,6 +54,11 @@ fun SettingsScreen(
                     icon = Icons.Filled.Storefront,
                     label = SettingsRoute.StoreProfile.label,
                     onClick = { onNavigate(SettingsRoute.StoreProfile) }
+                )
+                SettingsRow(
+                    icon = Icons.Filled.RestaurantMenu,
+                    label = SettingsRoute.MasterMenu.label,
+                    onClick = { onNavigate(SettingsRoute.MasterMenu) }
                 )
                 SettingsRow(
                     icon = Icons.Filled.Print,
