@@ -82,26 +82,28 @@ Sumber lengkap: `PRODUCT_RULES.md`
 
 ## 7. Status Implementasi Saat Ini
 
-**Fase 1 langkah 1–5 sudah diimplementasi** (branch `feature/ui-implementation`, "part 1"): Room schema + DAO + repository (`MenuItem`/`Customer`/`Order`/`OrderItem`) dengan seed data demo "Warung Ibu Sari", 4 layar (Dashboard, Pesanan, Catat Pesanan, Keuangan) + bottom sheet detail pesanan dengan alur ubah status, parsing WA fuzzy-match lokal (`ParseWaOrderUseCase`), Navigation Compose + Hilt DI, dan design system Material 3 (fixed brand palette, Poppins + Inter) — lihat Section 8 soal keputusan ini.
+**Fase 1/v1.0 checklist sudah kelar semua** (Room schema + DAO + repository, Dashboard, Catat Pesanan manual + WA, parsing WA fuzzy-match, Finance screen) dan sudah dites manual end-to-end di device fisik (Samsung S21) — semua menu utama (Dashboard, Pesanan, Catat Pesanan, Keuangan, Pengaturan) berfungsi normal. Satu catatan: akurasi fuzzy-match parsing WA masih perlu ditingkatkan (lihat `PARSING_ENGINE.md`).
 
-Langkah 6 (Finance screen) sudah, tapi export xlsx-nya belum — masih nunggu riset library. Langkah 7 (cetak struk thermal) belum dikerjakan. Keduanya rencana "part 2".
+**Cakupan Fase 1/v1.0 direvisi** — export xlsx dan cetak struk thermal dikeluarkan dari syarat wajib, dipindah jadi pengembangan lanjutan Fase 2 (bareng dark/light tampilan & backup-restore manual). Lihat `ROADMAP.md` Fase 2.
 
-Di luar urutan langkah 1–7: fitur **Pengaturan** (Profil Toko + Tentang, plus placeholder Printer Thermal/Tampilan/Backup & Restore) sudah diimplementasi & dites di device fisik (Samsung S21). Nama toko hardcoded di Dashboard sudah diganti jadi dinamis dari `StoreRepository`.
+Di luar urutan checklist: fitur **Pengaturan** (Profil Toko, Master Menu, Tentang) sudah diimplementasi & dites di device fisik yang sama. Nama toko hardcoded di Dashboard sudah diganti jadi dinamis dari `StoreRepository`.
 
-Urutan implementasi yang disarankan: (1) Room schema + DAO, (2) repository CRUD dasar, (3) dashboard screen, (4) order input manual, (5) parsing WA fuzzy-match, (6) finance screen + export xlsx, (7) cetak struk thermal.
+**Versi berjalan:** `0.9.0` (release candidate) — lihat `ARCHITECTURE.md` Section 13 (Versioning Convention). Naik ke `1.0.0` begitu akurasi fuzzy-match WA diverifikasi solid.
 
-Sumber lengkap: `ROADMAP.md`, `CHANGELOG.md`
+Sumber lengkap: `ROADMAP.md`, `CHANGELOG.md`, `ARCHITECTURE.md` Section 13
 
 ## 8. Gap yang Belum Diputuskan (jangan asumsikan, tanya/flag dulu)
 
-- Library export xlsx final belum dipilih (tunda ke saat implementasi Fase 1 step 6 sisanya / "part 2").
+- Library export xlsx final belum dipilih — sekarang bagian dari Fase 2 (bukan lagi syarat wajib Fase 1/v1.0).
 
 **Udah diputuskan (jangan tanya ulang):**
 - Encrypted database (SQLCipher) — **skip untuk MVP**, pakai Room polos. Alasan & trade-off di `ARCHITECTURE.md` Section 12.
 - User flow per layar — draf disepakati di `UI_FLOW.md` (belum ada mockup visual, tapi alur & state udah jadi acuan implementasi).
 - Channel order `WA_CHAT` vs `LANGSUNG` (walk-in) — lihat Section 5 & 6 di atas, detail di `PRODUCT_RULES.md` Section 1.
-- **Algoritma fuzzy-matching parsing WA** — sudah diimplementasi (`ParseWaOrderUseCase`, Fase 1 part 1). Lihat `PARSING_ENGINE.md`.
+- **Algoritma fuzzy-matching parsing WA** — sudah diimplementasi (`ParseWaOrderUseCase`, Fase 1 part 1), tapi akurasinya masih perlu improvement (temuan testing manual di device fisik). Lihat `PARSING_ENGINE.md`.
 - **Design system UI: Material 3** — sudah final, fixed brand palette (Poppins + Inter) + `LocalExtendedColors`. Lihat `CODING_STYLE.md`.
+- **Versioning convention** — semver sederhana, `0.x.y` selama development, naik ke `1.0.0` begitu Fase 1/v1.0 kelar penuh & fuzzy-match WA solid. Detail di `ARCHITECTURE.md` Section 13.
+- **Cakupan Fase 1/v1.0** — export xlsx & cetak struk thermal dikeluarkan dari syarat wajib, dipindah ke Fase 2. Detail di `ROADMAP.md`.
 
 ## 9. Yang Eksplisit di Luar Scope Sekarang
 

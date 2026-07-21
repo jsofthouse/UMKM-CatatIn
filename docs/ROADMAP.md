@@ -4,9 +4,11 @@
 
 ## Status Saat Ini
 
-Fase 1 langkah 1–6 sudah diimplementasi (Room schema + DAO, repository, Dashboard, Catat Pesanan manual + WA, parsing WA fuzzy-match, Finance) — dibangun sekaligus dari spec desain `UMKM CatatIn.dc.html` (claude.ai/design). Export xlsx (bagian dari langkah 6) dan cetak struk thermal (langkah 7) belum ada — keduanya di luar cakupan file desain tersebut, jadi belum diimplementasi.
+Fase 1 langkah 1–6 sudah diimplementasi penuh (Room schema + DAO, repository, Dashboard, Catat Pesanan manual + WA, parsing WA fuzzy-match, Finance screen). Export xlsx dan cetak struk thermal (sebelumnya bagian langkah 6 & 7) dipindah keluar dari scope wajib Fase 1/v1.0 — export xlsx dianggap fitur agak advance (nunggu riset library), sama-sama jadi pengembangan lanjutan di Fase 2 (lihat di bawah). Dengan ini, checklist Fase 1/v1.0 sudah gak ada blocker tersisa.
 
-Di luar urutan langkah 1–7 di atas: fitur **Pengaturan** (Profil Toko, Master Menu, Tentang — lihat backlog di bawah) sudah diimplementasi & dites di device fisik (Samsung S21), termasuk `MigrationTest` instrumented buat `MIGRATION_2_3`.
+Di luar urutan langkah di atas: fitur **Pengaturan** (Profil Toko, Master Menu, Tentang — lihat backlog di bawah) sudah diimplementasi.
+
+**Testing manual end-to-end di device fisik (Samsung S21):** seluruh menu utama (Dashboard, Pesanan, Catat Pesanan, Keuangan, Pengaturan) sudah dites langsung dan berfungsi normal — termasuk popup detail pesanan, alur ubah status s/d selesai, alur batalkan, semua filter, form manual & data dari Master Menu, rincian penjualan per hari, serta CRUD Profil Toko & Master Menu (filter, tambah, edit, ubah status). Satu catatan: hasil fuzzy-match parsing WA masih perlu ditingkatkan akurasinya (lihat `PARSING_ENGINE.md`). `MigrationTest` instrumented buat `MIGRATION_2_3` juga tervalidasi di device yang sama.
 
 ## Fase 1 (MVP)
 
@@ -16,21 +18,27 @@ Urutan implementasi yang disarankan (dari `CLAUDE.md`) — checklist progress:
 - [x] 2. Repository layer (CRUD dasar dulu, belum ada logic parsing)
 - [x] 3. Dashboard screen (paling sering dites manual, kasih feedback cepat kalau data model kurang pas)
 - [x] 4. Form order (create/edit), belum parsing WA — basis dipakai buat 3 skenario sekaligus: review/edit hasil parsing WA, entry manual tanpa teks WA, dan entry order walk-in (channel `Langsung`, skip status Diantar). Validasi flow end-to-end dulu sebelum lanjut ke parsing otomatis. Lihat `UI_FLOW.md` Section 2 & `PRODUCT_RULES.md` Section 1.
-- [x] 5. Parsing WA fuzzy-match (baru diimplementasi setelah flow order manual solid) — lihat `PARSING_ENGINE.md`
-- [ ] 6. Finance screen (selesai) + export xlsx (belum — nunggu riset library, lihat `ARCHITECTURE.md` Section 12)
-- [ ] 7. Cetak struk thermal (paling terakhir, butuh device fisik buat test Bluetooth)
+- [x] 5. Parsing WA fuzzy-match (baru diimplementasi setelah flow order manual solid) — lihat `PARSING_ENGINE.md`. Sudah jalan, tapi akurasi fuzzy-match masih perlu improvement (temuan testing manual di device fisik).
+- [x] 6. Finance screen (selesai). Export xlsx **dipindah keluar dari scope wajib v1.0** (dianggap fitur agak advance) — jadi item pengembangan lanjutan di Fase 2, lihat di bawah.
+
+~~7. Cetak struk thermal~~ — **dipindah keluar dari scope wajib v1.0**, jadi item pengembangan lanjutan di Fase 2 (bareng dark/light tampilan & backup-restore, lihat di bawah).
 
 ### Backlog — belum ada tiket eksplisit
 
 - [x] **Setting nama toko.** Selesai — fitur **Pengaturan → Profil Toko** diimplementasi (nama, alamat, no HP, catatan struk). Dibangun pakai Room (`StoreEntity`, bukan DataStore seperti draf awal catatan ini — biar konsisten dengan pola data layer lain di project) + migration eksplisit. Dashboard sekarang baca nama toko dari `StoreRepository`, gak hardcoded lagi. Detail schema di `DATA_MODEL.md`, changelog di `CHANGELOG.md`.
 - [x] **Master Menu.** Selesai — fitur **Pengaturan → Master Menu** diimplementasi lengkap: schema `MenuItemEntity` revisi + `MenuCategoryEntity`/`MenuItemAliasEntity`/`IgnoreWordEntity` baru (`MIGRATION_2_3`), `MenuRepository` CRUD penuh, pipeline parsing WA lengkap (alias + fuzzy trigram/token-set + confidence score, lihat `PARSING_ENGINE.md`), Unknown Item Learning, 4 sub-halaman UI (Daftar Menu, Tambah/Edit Menu, Kelola Kategori, Ignore Words). Unit test (parsing engine + `ParseWaOrderUseCaseTest`) hijau, build & lint bersih, `MigrationTest` instrumented tervalidasi di device fisik (Samsung S21) via `connectedAndroidTest`. Detail schema di `DATA_MODEL.md`, changelog di `CHANGELOG.md`.
 
-Cakupan fitur Fase 1 (dari brief): dashboard ringkasan harian, pencatatan pesanan manual + parsing WA lokal dasar, status pesanan, pencatatan keuangan dasar, export xlsx, cetak struk thermal.
+Cakupan fitur Fase 1/v1.0 (direvisi dari brief): dashboard ringkasan harian, pencatatan pesanan manual + parsing WA lokal dasar, status pesanan, pencatatan keuangan dasar. Export xlsx dan cetak struk thermal dikeluarkan dari cakupan wajib v1.0 — keduanya pindah ke Fase 2 di bawah.
 
 ## Fase 2
 
+Pengembangan lanjutan setelah v1.0 rilis (menu "Segera Hadir" di Pengaturan sudah disiapkan buat ketiganya):
+
+- [ ] **Export xlsx** (laporan keuangan) — dipindah dari Fase 1, dianggap fitur agak advance, butuh riset library ringan dulu.
+- [ ] **Cetak struk thermal** (Printer Thermal) — dipindah dari Fase 1, bukan lagi syarat wajib v1.0.
+- [ ] **Ubah tampilan Dark/Light** (Tampilan)
+- [ ] **Backup & restore manual** (export/import file)
 - [ ] Grafik/analitik lebih lengkap
-- [ ] Backup & restore manual (export/import file)
 
 ## Fase 3 (Premium)
 

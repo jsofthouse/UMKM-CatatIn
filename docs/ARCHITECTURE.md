@@ -126,3 +126,13 @@ User paste teks WA
 ~~Minimum SDK version~~ — **Diputuskan: API 24** (Android 7.0).
 
 ~~Encrypted database (SQLCipher)~~ — **Diputuskan: skip untuk MVP, pakai Room polos (tanpa enkripsi tambahan).** Riset menunjukkan overhead SQLCipher signifikan buat device low-end: ~6MB tambahan APK per-ABI, insert ~25% lebih lambat, select di kolom non-indexed bisa sampai 10x lebih lambat — nabrak prinsip Fast on Low-end Devices. Karena minSdk udah API 24, semua device target otomatis dapet File-Based Encryption dari OS buat data privat app, dan data emang gak pernah keluar device (no server/cloud) — ancaman utama yang SQLCipher tangani sebagian besar udah ter-cover. Bisa dipertimbangkan ulang di Fase 2/3 kalau ada fitur premium yang butuh encryption tambahan (mis. cloud backup).
+
+## 13. Versioning Convention
+
+**Keputusan:** ikuti semver sederhana `MAJOR.MINOR.PATCH` buat `versionName`.
+
+- **`0.x.y`** — dipakai selama Fase 1 (MVP) masih berjalan, belum feature-complete. Naikin `MINOR` (`0.1` → `0.2` dst) tiap milestone besar kelar (mis. fitur Master Menu, Pengaturan).
+- **`1.0.0`** — baru dirilis begitu seluruh cakupan Fase 1/MVP kelar (lihat `ROADMAP.md`): dashboard, pencatatan pesanan + parsing WA, status pesanan, dan keuangan dasar. Export xlsx dan cetak struk thermal dipindah keluar dari syarat wajib v1.0 (jadi pengembangan lanjutan Fase 2, bareng dark/light tampilan & backup-restore) — dengan ini, checklist Fase 1/v1.0 sudah gak ada blocker tersisa, tapi versi tetap `0.x` sampai benar-benar dirilis.
+- `versionCode` (build number internal) naik linear tiap rilis; `versionName` (user-facing) ikut pola semver di atas.
+
+Versi berjalan saat ini: `versionCode = 1`, `versionName = "0.9.0"` (`app/build.gradle.kts`) — status release candidate (semua checklist Fase 1/v1.0 kelar & tervalidasi, tinggal nunggu improvement akurasi fuzzy-match WA sebelum naik ke `1.0.0`).
