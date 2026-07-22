@@ -17,6 +17,7 @@ Format mengikuti prinsip [Keep a Changelog](https://keepachangelog.com/) — dis
 - Implementasi Fase 1 langkah 1–6 dari desain `UMKM CatatIn.dc.html` (claude.ai/design): Room schema + DAO + repository (`MenuItem`/`Customer`/`Order`/`OrderItem`), seed data demo "Warung Ibu Sari" (10 menu + 9 contoh pesanan) di first-run, 4 layar (Dashboard, Pesanan, Catat Pesanan, Keuangan) + bottom sheet detail pesanan dengan alur ubah status (termasuk dialog konfirmasi Batalkan, lihat `UI_FLOW.md` Section 2), parsing WA fuzzy-match lokal (`ParseWaOrderUseCase`), Navigation Compose + Hilt DI, tema warna/tipografi (Poppins + Inter) mengikuti palet desain. Export xlsx & cetak struk thermal (langkah 6 sisanya & langkah 7) belum termasuk — di luar cakupan file desain ini.
 
 ### Changed
+- `versionName` di `app/build.gradle.kts` naik `"0.9.0"` → `"0.9.1"`, `versionCode` `1` → `2` — patch bump buat fix security auto-backup di atas, mengikuti **Versioning Convention** (`ARCHITECTURE.md` Section 13).
 - `versionName` di `app/build.gradle.kts` diset ke `"0.9.0"` (dari default `"1.0"`) — status release candidate, mengikuti **Versioning Convention** baru (`ARCHITECTURE.md` Section 13). Naik ke `1.0.0` begitu akurasi fuzzy-match WA diverifikasi solid.
 
 ### Docs
