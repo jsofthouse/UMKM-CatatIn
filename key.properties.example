@@ -1,0 +1,22 @@
+# Template buat key.properties (JANGAN commit key.properties yang asli — udah di-gitignore).
+#
+# Cara pakai:
+# 1. Generate keystore release sendiri di mesin lokal (sekali aja, simpan baik-baik,
+#    kalau hilang gak bisa update app yang udah di-install user):
+#
+#      keytool -genkeypair -v -keystore release-umkmcatatin.jks \
+#        -alias umkmcatatin -keyalg RSA -keysize 2048 -validity 10000
+#
+#    Simpan file .jks di luar folder project ini (atau di root project, sudah
+#    ke-gitignore lewat pattern *.jks) — jangan pernah kepush ke GitHub.
+#
+# 2. Copy file ini jadi `key.properties` di root project, isi 4 value di bawah
+#    sesuai keystore yang baru dibuat.
+#
+# 3. Simpan juga password-nya di password manager — kalau hilang, gak ada cara
+#    recover, dan app gak bisa di-update lagi buat user yang udah install.
+
+storeFile=/path/absolut/ke/release-umkmcatatin.jks
+storePassword=ISI_STORE_PASSWORD
+keyAlias=umkmcatatin
+keyPassword=ISI_KEY_PASSWORD

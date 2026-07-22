@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,8 +8,21 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// Signing config buat release build (beta & Play Store).
+// key.properties gak pernah di-commit (lihat .gitignore) — generate keystore
+// sendiri via `keytool` di mesin lokal, isi key.properties dari template
+// key.properties.example. Kalau file gak ada (mis. di clone baru/CI belum
+// disetup), release build tetap bisa jalan tapi APK-nya gak signed.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val hasKeystoreProperties = keystorePropertiesFile.exists()
+val keystoreProperties = Properties().apply {
+    if (hasKeystoreProperties) {
+        load(FileInputStream(keystorePropertiesFile))
+    }
+}
+
 android {
-    namespace = "com.example.umkmcatatin"
+    namespace = "id.jsofthouse.umkmcatatin"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -14,19 +30,33 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.umkmcatatin"
+        applicationId = "id.jsofthouse.umkmcatatin"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.9.1"
+        versionCode = 3
+        versionName = "0.9.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (hasKeystoreProperties) {
+            create("release") {
+                storeFile = file(keystoreProperties["storeFile"] as String)
+                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+            }
+        }
     }
 
     buildTypes {
         release {
             optimization {
                 enable = false
+            }
+            if (hasKeystoreProperties) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
